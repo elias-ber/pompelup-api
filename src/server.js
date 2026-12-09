@@ -1,11 +1,11 @@
-const { PORT } = require("./config/env");
+const { PORT, HOST } = require("./config/env");
 const pool = require("./db/pool");
 const app = require("./app");
 
 async function start() {
     await pool.query("SELECT 1");
 
-    app.listen(PORT, "0.0.0.0", () => {
+    app.listen(PORT, HOST, () => {
         console.log(`API démarrée sur le port ${PORT}`);
     });
 }

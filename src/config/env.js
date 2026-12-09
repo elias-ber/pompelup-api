@@ -4,6 +4,7 @@ const { z } = require("./zod");
 
 const envSchema = z
     .object({
+        HOST: z.string().default("localhost"),
         PORT: z.coerce.number().int().min(1).max(65535).default(3000),
         DATABASE_URL: z.string().min(1),
         JWT_ACCESS_SECRET: z.string().min(1),
@@ -30,6 +31,7 @@ if (!result.success) {
 const env = result.data;
 
 module.exports = {
+    HOST: env.HOST,
     PORT: env.PORT,
     DATABASE_URL: env.DATABASE_URL,
     ACCESS_SECRET: env.JWT_ACCESS_SECRET,

@@ -5,7 +5,6 @@ const UUID_REGEX =
 
 const MAX_BIGINT = 9223372036854775807n;
 
-// UUID insensible à la casse, normalisé en minuscules
 const uuid = (message = "Identifiant invalide") =>
     z
         .string({ error: message })
