@@ -1,0 +1,41 @@
+name: pompelup
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pompelup
+      POSTGRES_USER: pompelup
+      # Base accessible uniquement depuis le réseau Docker (aucun port publié)
+      POSTGRES_PASSWORD: pompelup
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Exécuté uniquement à la création du volume
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+    healthcheck:
+      # Via TCP : le serveur temporaire d'initialisation n'écoute que sur le socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U pompelup -d pompelup"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: postgres://pompelup:pompelup@db:5432/pompelup
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?à définir dans .env}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?à définir dans .env}
+    ports:
+      # Joignable depuis l'émulateur Android via http://10.0.2.2:3000
+      - "127.0.0.1:${PORT:-3000}:3000"
+
+volumes:
+  db-data:
